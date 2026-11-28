@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design Agent Result",
+  "type": "object",
+  "required": ["agent", "status", "summary", "handoff"],
+  "properties": {
+    "agent": { "type": "string" },
+    "status": { "enum": ["ready", "needs_input", "blocked", "complete"] },
+    "summary": { "type": "string" },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "handoff": { "type": "object" },
+    "risks": { "type": "array", "items": { "type": "string" } }
+  }
+}

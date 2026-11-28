@@ -1,0 +1,35 @@
+{
+  "brief": "Create a premium dark landing page hero for an AI research product.",
+  "palette": {
+    "id": 4201,
+    "name": "Purple 001",
+    "colors": ["#24113F", "#4B2573", "#7B4BB7", "#D8B4FE", "#F8E7FF"],
+    "roles": {
+      "background": "#24113F",
+      "surface": "#4B2573",
+      "primary": "#7B4BB7",
+      "accent": "#D8B4FE",
+      "text": "#F8E7FF"
+    }
+  },
+  "deliverable": {
+    "medium": "website",
+    "aspectRatio": "16:9",
+    "output": "responsive hero section"
+  },
+  "layerPlan": [
+    {"name": "Background", "z": 1, "role": "background", "opacity": 1, "blend": "normal"},
+    {"name": "Atmospheric glow", "z": 2, "role": "accent", "opacity": 0.22, "blend": "screen"},
+    {"name": "Hero content", "z": 5, "role": "text", "opacity": 1, "blend": "normal"}
+  ],
+  "prompts": {
+    "positive": "Premium AI research landing page hero, deep purple background (#24113F), soft lavender accent glow (#D8B4FE), restrained violet primary elements (#7B4BB7), warm white typography (#F8E7FF), cinematic depth, clean editorial layout, high contrast.",
+    "negative": "muddy contrast, neon rainbow colors, cluttered layout, illegible typography, excessive bloom"
+  },
+  "verification": [
+    "Palette roles are used consistently",
+    "Headline remains readable at mobile width",
+    "Exact typography is added in post-production",
+    "Contrast is measured before publishing"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Design Handoff",
+  "type": "object",
+  "required": ["brief", "palette", "deliverable", "verification"],
+  "properties": {
+    "brief": { "type": "string" },
+    "palette": {
+      "type": "object",
+      "required": ["id", "name", "colors", "roles"],
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string" },
+        "colors": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "string" } },
+        "roles": { "type": "object", "required": ["background", "surface", "primary", "accent", "text"] }
+      }
+    },
+    "deliverable": { "type": "object" },
+    "layerPlan": { "type": "array" },
+    "prompts": { "type": "object" },
+    "verification": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -71,8 +71,25 @@ npx serve .
 ├── api/
 │   ├── palette-api.js           # Dependency-free REST API
 │   └── README.md                # API endpoints and usage
+├── agents/
+│   ├── design-director.md       # Lead orchestrator
+│   ├── color-director.md        # Palette specialist
+│   ├── image-editor.md          # Image editing specialist
+│   ├── layer-compositor.md      # Layer and depth specialist
+│   ├── prompt-optimizer.md      # Image/video prompt specialist
+│   └── README.md                # Team overview
+├── skills/
+│   ├── palette-composition/     # Color selection and semantic tokens
+│   ├── image-editing/           # Controlled image edits
+│   ├── layer-composition/       # Masks, z-order, and visual hierarchy
+│   ├── image-generation-optimizer/ # Prompt optimization
+│   └── README.md                # Skill map
+├── contracts/                  # JSON handoff schemas
+├── examples/                   # End-to-end design handoff example
+├── integrations/               # Claude, Manus, and generic agent adapters
+├── agent-manifest.json         # Machine-readable team manifest
 └── mcp/
-    └── README.md                # MCP connector design for AI agents
+    └── README.md               # MCP connector design for AI agents
 ```
 
 The visual application is self-contained in [`index.html`](./index.html). The JSON catalog, REST API, and MCP guidance make the same repository consumable by websites, images, videos, and AI agents.
@@ -94,6 +111,52 @@ curl http://localhost:8787/palettes/4201/tokens
 ```
 
 See [`api/README.md`](./api/README.md) for all endpoints and [`mcp/README.md`](./mcp/README.md) for the AI connector design.
+
+## Agent design team
+
+This repository is also an English, provider-neutral design agent team. The entry point is [`agents/design-director.md`](./agents/design-director.md). It coordinates specialist roles instead of treating palette selection, image editing, layering, and prompt writing as one undifferentiated task.
+
+```text
+Design brief
+    ↓
+Design Director
+    ↓
+Color Director → Image Editor → Layer Compositor
+    ↓                  ↑              ↓
+Palette tokens     source safety   final hierarchy
+    └────────────→ Prompt Optimizer ──┘
+```
+
+### Specialist roles
+
+| Agent | Responsibility |
+|---|---|
+| `design-director` | Intake, routing, review, and final handoff |
+| `color-director` | Palette search, semantic roles, contrast, and tokens |
+| `image-editor` | Recoloring, retouching, background changes, and source preservation |
+| `layer-compositor` | Z-order, masks, overlays, depth, typography, and finishing |
+| `prompt-optimizer` | Controllable image/video prompts, variations, and negative constraints |
+
+The reusable instructions live in [`skills/`](./skills/), while the machine-readable team definition lives in [`agent-manifest.json`](./agent-manifest.json).
+
+### Handoff contracts
+
+Every specialist can pass structured work to the next specialist using:
+
+- [`contracts/design-handoff.schema.json`](./contracts/design-handoff.schema.json)
+- [`contracts/agent-result.schema.json`](./contracts/agent-result.schema.json)
+
+An example end-to-end handoff is available at [`examples/brief-to-handoff.json`](./examples/brief-to-handoff.json).
+
+### Provider adapters
+
+The team can be loaded into different agent environments using the guides in [`integrations/`](./integrations/):
+
+- [`integrations/claude.md`](./integrations/claude.md)
+- [`integrations/manus.md`](./integrations/manus.md)
+- [`integrations/generic-agent.md`](./integrations/generic-agent.md)
+
+The instructions are provider-neutral: the agent framework supplies execution tools, while this repository supplies the creative process, palette source of truth, specialist roles, and quality gates.
 
 ## Color families
 

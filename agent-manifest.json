@@ -1,0 +1,35 @@
+{
+  "name": "color-palette-design-team",
+  "version": "1.0.0",
+  "language": "en",
+  "entryAgent": "agents/design-director.md",
+  "paletteSource": "data/palettes.json",
+  "skills": [
+    "skills/palette-composition/SKILL.md",
+    "skills/image-editing/SKILL.md",
+    "skills/layer-composition/SKILL.md",
+    "skills/image-generation-optimizer/SKILL.md"
+  ],
+  "agents": [
+    "agents/design-director.md",
+    "agents/color-director.md",
+    "agents/image-editor.md",
+    "agents/layer-compositor.md",
+    "agents/prompt-optimizer.md"
+  ],
+  "contracts": [
+    "contracts/design-handoff.schema.json",
+    "contracts/agent-result.schema.json"
+  ],
+  "capabilities": [
+    "palette_selection",
+    "semantic_color_roles",
+    "contrast_review",
+    "image_edit_planning",
+    "layer_compositing",
+    "image_prompt_optimization",
+    "video_prompt_optimization",
+    "design_handoff"
+  ],
+  "providerCompatibility": ["Claude", "Manus", "OpenAI-compatible agents", "Custom MCP clients"]
+}
