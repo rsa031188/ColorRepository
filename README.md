@@ -44,7 +44,7 @@ A searchable, lightweight color palette repository containing **10,000 determini
 
 ```text
 .
-├── Paleta_Cores.html   # Complete browser application
+├── index.html   # Complete browser application
 └── README.md           # Project documentation
 ```
 
