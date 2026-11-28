@@ -14,12 +14,13 @@
     "tools": ["get_design_workflow", "search_palettes", "get_palette", "generate_design_tokens", "build_image_prompt"]
   },
   "contextPolicy": {
-    "defaultTier": 1,
+    "defaultTier": 0,
     "maxTier": 2,
-    "targetReduction": "not_benchmarked",
-    "estimatedTokensPerPacket": 450,
+    "targetReductionPercent": 70,
+    "estimateMethod": "ceil(characters / 4); provider tokenizers vary",
+    "baseline": "route-specific full agent files, skill files, and contracts; excludes manifest, user brief, assets, palette catalog, and provider system prompt",
     "cacheKeys": ["palette.id", "medium", "query", "termLibraryVersion", "agent", "skills"],
-    "neverPreload": ["data/palettes.json", "skills/*", "agents/*"]
+    "neverPreload": ["README.md", "data/palettes.json", "skills/*", "agents/*"]
   },
   "skills": [
     "skills/palette-composition/SKILL.md",
@@ -39,6 +40,69 @@
     "contracts/design-handoff.schema.json",
     "contracts/agent-result.schema.json"
   ],
+  "workflows": {
+    "image_generation": {
+      "medium": "image",
+      "output": "image prompt package",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "agents/prompt-optimizer.md", "agents/layer-compositor.md", "skills/palette-composition/SKILL.md", "skills/image-generation-optimizer/SKILL.md", "skills/layer-composition/SKILL.md", "contracts/design-handoff.schema.json", "contracts/agent-result.schema.json"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/palette-composition/SKILL.md", "focus": ["Match bilingual mood/color terms to families.", "Select a palette; map roles and report measured background/text contrast."], "output": "palette, roles, contrast note" },
+        { "agent": "agents/prompt-optimizer.md", "skill": "skills/image-generation-optimizer/SKILL.md", "focus": ["Put subject and composition first; use palette HEX as visual anchors.", "Return positive/negative prompt and requested output parameters; do not promise exact HEX."], "output": "prompt package and verification checklist" },
+        { "agent": "agents/layer-compositor.md", "skill": "skills/layer-composition/SKILL.md", "focus": ["Specify focal hierarchy, layer order, depth, safe areas, and post-production.", "Keep exact typography/logos separate from image generation."], "output": "layer and finishing plan" }
+      ],
+      "contracts": ["contracts/agent-result.schema.json", "contracts/design-handoff.schema.json"]
+    },
+    "image_edit": {
+      "medium": "edit",
+      "output": "image edit plan",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "agents/image-editor.md", "agents/layer-compositor.md", "skills/palette-composition/SKILL.md", "skills/image-editing/SKILL.md", "skills/layer-composition/SKILL.md", "contracts/design-handoff.schema.json", "contracts/agent-result.schema.json"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/palette-composition/SKILL.md", "focus": ["Match bilingual terms to families and select a palette.", "Map roles and report measured background/text contrast."], "output": "palette handoff" },
+        { "agent": "agents/image-editor.md", "skill": "skills/image-editing/SKILL.md", "focus": ["Preserve source identity; define only requested edits.", "Prefer reversible masks, layers, and localized changes."], "output": "non-destructive edit plan" },
+        { "agent": "agents/layer-compositor.md", "skill": "skills/layer-composition/SKILL.md", "focus": ["Specify layer order, masks, depth, and safe areas.", "Check that edits preserve subject hierarchy."], "output": "layer and finishing plan" }
+      ],
+      "contracts": ["contracts/agent-result.schema.json", "contracts/design-handoff.schema.json"]
+    },
+    "website_design": {
+      "medium": "website",
+      "output": "website design token package",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "agents/layer-compositor.md", "skills/palette-composition/SKILL.md", "skills/layer-composition/SKILL.md", "contracts/design-handoff.schema.json", "contracts/agent-result.schema.json"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/palette-composition/SKILL.md", "focus": ["Select a palette for the audience, brand, and light/dark context.", "Provide semantic tokens and measured contrast caveats."], "output": "palette token set" },
+        { "agent": "agents/layer-compositor.md", "skill": "skills/layer-composition/SKILL.md", "focus": ["Define page hierarchy, component layers, and responsive safe areas.", "Separate decorative layers from readable content."], "output": "layout and hierarchy guidance" }
+      ],
+      "contracts": ["contracts/agent-result.schema.json", "contracts/design-handoff.schema.json"]
+    },
+    "video_generation": {
+      "medium": "video",
+      "output": "video prompt package",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "agents/prompt-optimizer.md", "agents/layer-compositor.md", "skills/palette-composition/SKILL.md", "skills/image-generation-optimizer/SKILL.md", "skills/layer-composition/SKILL.md", "contracts/design-handoff.schema.json", "contracts/agent-result.schema.json"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/palette-composition/SKILL.md", "focus": ["Select a palette and stable color roles for all shots.", "Measure contrast and note any risky text/background pair."], "output": "palette handoff" },
+        { "agent": "agents/prompt-optimizer.md", "skill": "skills/image-generation-optimizer/SKILL.md", "focus": ["Specify subject, shot, motion, camera, lighting, and duration first.", "Use a stable palette; make one controlled change per variation."], "output": "video prompt and negative constraints" },
+        { "agent": "agents/layer-compositor.md", "skill": "skills/layer-composition/SKILL.md", "focus": ["Define scene layers, depth, overlays, and transitions.", "Keep titles/logos available for deterministic post-production."], "output": "scene and finishing plan" }
+      ],
+      "contracts": ["contracts/agent-result.schema.json", "contracts/design-handoff.schema.json"]
+    },
+    "palette_selection": {
+      "medium": "image",
+      "output": "palette handoff",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "skills/palette-composition/SKILL.md", "contracts/design-handoff.schema.json"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/palette-composition/SKILL.md", "focus": ["Match brief terms to families; rank only relevant candidates.", "Return five colors, roles, contrast note, and one alternative."], "output": "ranked palette options" }
+      ],
+      "contracts": ["contracts/design-handoff.schema.json"]
+    },
+    "manage_terms": {
+      "medium": "image",
+      "output": "term library update plan",
+      "baselineFiles": ["agents/design-director.md", "agents/color-director.md", "skills/term-library-manager/SKILL.md"],
+      "steps": [
+        { "agent": "agents/color-director.md", "skill": "skills/term-library-manager/SKILL.md", "focus": ["Normalize aliases and check for ambiguity before editing.", "Map terms to existing families and run term-library tests."], "output": "reviewed bilingual aliases and family mappings" }
+      ],
+      "contracts": ["contracts/agent-result.schema.json"]
+    }
+  },
   "integrationGuides": [
     "integrations/claude.md",
     "integrations/manus.md",

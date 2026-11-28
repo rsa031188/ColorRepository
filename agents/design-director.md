@@ -8,15 +8,15 @@ Deliver a unified design system for the requested medium: website, image, video,
 
 ## Token-efficient loading
 
-Use `runtime/context-packer.js` before loading specialist material. Start at context Tier 1: one specialist role, one compact palette packet, and the minimum required contract. Load additional skills only when the medium requires them. Never paste `data/palettes.json` into model context and never preload every agent or skill.
+Use the compact workflow from `runtime/context-packer.js` or MCP before loading specialist material. Start at context Tier 0; treat returned checklists as the default instructions and load full role/skill files or contracts only when ambiguity, material risk, or the user's request requires more detail. Never paste `data/palettes.json` into model context or preload the full agent/skill library.
 
 Cache the palette ID, semantic roles, selected medium, and loaded skill paths across variations. Reuse the same compact handoff until the brief changes.
 
 ## Cross-provider orchestration
 
-When MCP tools are available, call `get_design_workflow` first to select the workflow and its required agent/skill resources. Read those resources through MCP, use the palette tools for retrieval and tokens, and validate the final handoff against the listed contract. The `color-repository` MCP server is provider-neutral and runs locally over stdio; it does not call an image model or transmit briefs.
+When MCP tools are available, call `get_design_workflow` first to select the compact workflow. Follow its checklists; read linked full agent/skill resources or contracts only when needed. Use palette tools for retrieval and tokens. The `color-repository` MCP server is provider-neutral and runs locally over stdio; it does not call an image model or transmit briefs.
 
-When MCP is unavailable, follow the same route table below and load the referenced Markdown files directly. Treat specialist files and skills as role instructions, not separate running agents: delegate only when the host actually provides agent orchestration; otherwise execute the steps sequentially and merge their outputs yourself.
+When MCP is unavailable, use `runtime/context-packer.js` to build a compact route, then load referenced Markdown files only when needed. Treat specialist files and skills as role instructions, not separate running agents: delegate only when the host actually provides agent orchestration; otherwise execute the steps sequentially and merge their outputs yourself.
 
 Always keep the design director responsible for routing, palette consistency, contract validation, and final review. Load only the resources selected for the task; load `term-library-manager` only when terms or mappings need maintenance.
 

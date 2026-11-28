@@ -5,8 +5,8 @@ This repository is provider-neutral. Any MCP-compatible agent host can connect t
 ## Minimum integration
 
 1. Register `node <absolute-repository-path>/mcp/server.js` as a local stdio MCP server.
-2. Load `agents/design-director.md` as the lead instruction or read it from the MCP resource.
-3. Call `get_design_workflow` and load only the ordered specialist/skill resources it returns.
+2. Call `get_design_workflow` and follow the compact ordered checklists; if MCP is unavailable, use `runtime/context-packer.js`.
+3. Retrieve full role, skill, or contract resources only when ambiguity, material risk, or the user's request requires more detail.
 4. Use the MCP palette tools, or the REST API when MCP is unavailable; do not preload the full palette catalog.
 5. Validate handoffs against `contracts/design-handoff.schema.json` and `contracts/agent-result.schema.json`.
 

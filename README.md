@@ -88,6 +88,7 @@ npx serve .
 ├── integrations/               # Claude, Manus, and generic agent adapters
 ├── runtime/
 │   ├── context-packer.js        # Compact task-specific context builder
+│   ├── context-efficiency.js    # Route-specific context size estimate
 │   └── README.md                # Progressive loading instructions
 ├── prompts/                     # Short reusable provider prompts
 ├── token-efficiency.md          # Context budget and caching policy
@@ -192,18 +193,18 @@ node runtime/context-packer.js \
   --format prompt
 ```
 
-The packer returns the selected palette, recognized terms, semantic roles, measured contrast, relevant specialist paths, a minimum contract, and a short verification policy. Supported profiles are `image`, `edit`, `video`, and `website`. Invalid options and missing palette IDs fail explicitly instead of silently selecting palette 1.
+The packer returns the selected palette, recognized terms, semantic roles, measured contrast, a compact ordered workflow, and a route-specific context estimate. Supported profiles are `image`, `edit`, `video`, and `website`. Invalid options and missing palette IDs fail explicitly instead of silently selecting palette 1.
 
 Recommended loading tiers:
 
 | Tier | Context | Use |
 |---|---|---|
-| 0 | Manifest and task summary | Routing |
-| 1 | One agent and one compact palette packet | Standard image generation |
-| 2 | One agent, two or three skills, and one handoff contract | Editing, layers, or complex prompts |
+| 0 | Compact manifest workflow and task summary | Default routing and standard tasks |
+| 1 | Tier 0 plus one compact palette packet | Palette-aware image generation |
+| 2 | Tier 1 plus only needed full skills and a handoff contract | Editing, layers, or complex prompts |
 | 3 | Full team and reports | Final review only |
 
-The default is Tier 1. Palette packets can be cached across variations. The repository does not benchmark provider tokenizers or guarantee a percentage saving; compare the packet with your own unoptimized workflow to measure actual savings. Read [`token-efficiency.md`](./token-efficiency.md) for the loading policy.
+The default is Tier 0; full agent and skill files are loaded only when the task needs them. Each packet reports a `ceil(characters / 4)` estimate against route-specific full role, skill, and contract files; routing configuration is excluded. The configured 70% reduction is a target, not a guarantee of billed-token savings: provider tokenizers vary, and the estimate excludes the user brief, assets, palette catalog, and provider system prompt. Palette packets can be cached across variations. Read [`token-efficiency.md`](./token-efficiency.md) for the measurement scope and loading policy.
 
 ## Color families
 
