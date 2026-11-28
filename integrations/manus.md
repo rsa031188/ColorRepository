@@ -1,12 +1,12 @@
 # Manus Integration
 
-Use `agents/design-director.md` as the orchestration instruction and load only the specialist skill required by the current task.
+Start from the compact task workflow. Do not load the full design director, specialist roles, or skills by default; retrieve their files only when ambiguity, material risk, or the user's request requires more detail.
 
-Register `mcp/server.js` as a local stdio MCP server in the Manus environment when MCP connectors are available. Call `get_design_workflow` before doing the task; its result identifies the ordered roles, skill resources, contracts, and review gates. If the Manus workspace does not support stdio MCP, use the REST API and follow the same routing table below.
+Register `mcp/server.js` as a local stdio MCP server in the Manus environment when MCP connectors are available. Call `get_design_workflow` before doing the task and follow its compact ordered checklists. If the Manus workspace does not support stdio MCP, run `runtime/context-packer.js` and use the same compact route.
 
 ## Routing map
 
-| Task | Load |
+| Task | Retrieve on demand |
 |---|---|
 | Choose a palette or create tokens | `skills/palette-composition/SKILL.md` |
 | Add or review bilingual mood/color search terms | `skills/term-library-manager/SKILL.md` |
@@ -14,11 +14,11 @@ Register `mcp/server.js` as a local stdio MCP server in the Manus environment wh
 | Build layers or motion graphics hierarchy | `skills/layer-composition/SKILL.md` |
 | Optimize an image/video prompt | `skills/image-generation-optimizer/SKILL.md` |
 
-Keep `data/palettes.json` available as a project file, or run the local API and query it through HTTP. Attach generated artifacts and use the contracts in `contracts/` for handoffs between agent roles.
+Use palette MCP/API tools instead of loading `data/palettes.json` into model context. Retrieve contracts only when needed for a structured handoff. Attach generated artifacts as appropriate.
 The server prepares image prompts only; image rendering must use a separate tool provided by Manus.
 
 ## Agent instruction
 
 ```text
-Act as the Design Director. Use the repository's agent-manifest.json, design-director.md, relevant SKILL.md, and data/palettes.json. Preserve the selected five-color palette across all downstream work and report verification notes.
+Act as the Design Director. Use the compact workflow from `get_design_workflow` or `runtime/context-packer.js`; do not preload full agent/skill files or the palette catalog. Retrieve full resources only when needed. Preserve the selected five-color palette across downstream work and report verification notes.
 ```

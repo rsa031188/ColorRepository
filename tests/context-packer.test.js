@@ -19,7 +19,21 @@ test('context packer selects a semantically ranked palette and measured roles', 
   assert.deepEqual(packet.selection.matchedTerms.map((match) => match.label), ['Purple', 'Luxury', 'Futuristic']);
   assert.equal(packet.palette.contrast.passesAA, packet.palette.contrast.ratio >= 4.5);
   assert.equal(packet.load.termSource, 'data/term-library.js');
-  assert.equal(packet.budget.targetReduction, 'not_benchmarked');
+  assert.equal(packet.load.mode, 'compact');
+  assert.ok(packet.workflow.steps.every((step) => Array.isArray(step.focus)));
+  assert.equal(packet.efficiency.method.startsWith('Approximation:'), true);
+  assert.ok(packet.efficiency.estimatedReductionPercent >= 70, JSON.stringify(packet.efficiency));
+  assert.ok(packet.efficiency.baselineEstimatedTokens > packet.efficiency.optimizedEstimatedTokens);
+  assert.match(packet.efficiency.scope, /excludes the manifest, user brief, assets, palette catalog, and provider system prompt/);
+});
+
+test('all supported profiles meet the configured compact-context target', () => {
+  for (const medium of ['image', 'edit', 'video', 'website']) {
+    const result = runPacker('--medium', medium, '--query', 'luxury futuristic purple', '--format', 'json');
+    assert.equal(result.status, 0, result.stderr);
+    const packet = JSON.parse(result.stdout);
+    assert.ok(packet.efficiency.estimatedReductionPercent >= 70, `${medium}: ${JSON.stringify(packet.efficiency)}`);
+  }
 });
 
 test('context packer rejects invalid IDs and categories instead of returning an unrelated palette', () => {

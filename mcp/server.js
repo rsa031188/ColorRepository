@@ -6,6 +6,7 @@ const path = require('node:path');
 const readline = require('node:readline');
 const { findPalettes, palettes, tokensFor } = require('../api/palette-api.js');
 const terms = require('../data/term-library.js');
+const { addContextEfficiency } = require('../runtime/context-efficiency.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'agent-manifest.json'), 'utf8'));
@@ -14,33 +15,7 @@ const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const ASPECT_RATIOS = ['1:1', '4:5', '3:2', '16:9', '9:16'];
 const paletteFamilies = [...new Set(palettes.map((palette) => palette.category))];
 
-const workflows = {
-  image_generation: [
-    { agent: 'agents/color-director.md', skill: 'skills/palette-composition/SKILL.md', output: 'palette handoff with roles and contrast notes' },
-    { agent: 'agents/prompt-optimizer.md', skill: 'skills/image-generation-optimizer/SKILL.md', output: 'primary prompt, negative prompt, parameters, and verification checklist' },
-    { agent: 'agents/layer-compositor.md', skill: 'skills/layer-composition/SKILL.md', output: 'layer order, hierarchy, and post-production notes' }
-  ],
-  image_edit: [
-    { agent: 'agents/color-director.md', skill: 'skills/palette-composition/SKILL.md', output: 'palette handoff with roles and contrast notes' },
-    { agent: 'agents/image-editor.md', skill: 'skills/image-editing/SKILL.md', output: 'non-destructive image edit plan' },
-    { agent: 'agents/layer-compositor.md', skill: 'skills/layer-composition/SKILL.md', output: 'layer order, masks, and finishing notes' }
-  ],
-  website_design: [
-    { agent: 'agents/color-director.md', skill: 'skills/palette-composition/SKILL.md', output: 'palette and semantic design tokens' },
-    { agent: 'agents/layer-compositor.md', skill: 'skills/layer-composition/SKILL.md', output: 'visual hierarchy, layout, and component guidance' }
-  ],
-  video_generation: [
-    { agent: 'agents/color-director.md', skill: 'skills/palette-composition/SKILL.md', output: 'palette handoff with motion-color roles' },
-    { agent: 'agents/prompt-optimizer.md', skill: 'skills/image-generation-optimizer/SKILL.md', output: 'video prompt, negative constraints, and shot variation' },
-    { agent: 'agents/layer-compositor.md', skill: 'skills/layer-composition/SKILL.md', output: 'layer and scene-transition plan' }
-  ],
-  palette_selection: [
-    { agent: 'agents/color-director.md', skill: 'skills/palette-composition/SKILL.md', output: 'ranked palette options with contrast notes' }
-  ],
-  manage_terms: [
-    { agent: 'agents/color-director.md', skill: 'skills/term-library-manager/SKILL.md', output: 'reviewed bilingual aliases and family mappings' }
-  ]
-};
+const workflows = manifest.workflows;
 
 const resourcePaths = [
   'agent-manifest.json',
@@ -123,28 +98,31 @@ const tools = [
 ];
 
 function workflowFor(task) {
-  const steps = workflows[task];
-  if (!steps) throw new Error(`Unknown task "${task}".`);
-  const contractUris = [
-    'color-repository:///contracts/agent-result.schema.json',
-    'color-repository:///contracts/design-handoff.schema.json'
-  ];
-  return {
+  const workflow = workflows[task];
+  if (!workflow) throw new Error(`Unknown task "${task}".`);
+  const packet = {
     coordinator: 'agents/design-director.md',
     coordinatorUri: 'color-repository:///agents/design-director.md',
     task,
+    medium: workflow.medium,
+    output: workflow.output,
     rendering: manifest.imageRendering,
-    steps: steps.map((step, index) => ({
+    contextMode: 'compact',
+    steps: workflow.steps.map((step, index) => ({
       order: index + 1,
       agent: step.agent,
+      agentUri: `color-repository:///${step.agent}`,
       skill: step.skill,
       skillUri: `color-repository:///${step.skill}`,
+      checklist: step.focus,
       output: step.output
     })),
-    contracts: contractUris,
+    contracts: workflow.contracts.map((file) => `color-repository:///${file}`),
     review: ['preserve the chosen five-color palette', 'verify contrast and technical constraints', 'state assumptions and provider limitations'],
+    fullResources: 'Read role/skill resources only for ambiguity, material risk, or an explicit request for more detail.',
     integration: 'If agent delegation is unavailable, execute the listed roles sequentially and merge their outputs in the coordinator.'
   };
+  return addContextEfficiency(packet, workflow.baselineFiles, ROOT);
 }
 
 function promptFor(args) {

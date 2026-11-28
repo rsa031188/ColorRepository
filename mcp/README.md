@@ -30,13 +30,13 @@ For a local protocol smoke check, send newline-delimited JSON-RPC `initialize` a
 
 | Tool | Purpose |
 |---|---|
-| `get_design_workflow` | Return the ordered specialist roles, exact skills, handoff contracts, and review rules for a task |
+| `get_design_workflow` | Return the compact ordered specialist checklists, optional skill resources, contracts, review rules, and context estimate for a task |
 | `search_palettes` | Search palette data with bilingual semantic ranking and bounded pagination |
 | `get_palette` | Retrieve a palette by exact ID |
 | `generate_design_tokens` | Return roles, measured background/text contrast, and CSS tokens |
 | `build_image_prompt` | Build a brief- and palette-aware prompt package without calling an image service |
 
-`get_design_workflow` accepts `image_generation`, `image_edit`, `website_design`, `video_generation`, `palette_selection`, and `manage_terms`. The design director stays responsible for routing and final review. If the host cannot spawn agents, follow the route sequentially as role instructions rather than claiming delegation occurred.
+`get_design_workflow` accepts `image_generation`, `image_edit`, `website_design`, `video_generation`, `palette_selection`, and `manage_terms`. Workflow definitions are read from `agent-manifest.json`, which is also used by the local context packer. The compact route is the default; load linked full role/skill resources only when ambiguity, material risk, or an explicit request requires more detail. The context estimate uses a `ceil(characters / 4)` heuristic against the route's full agent/skill/contract baseline; it excludes routing configuration, brief/assets/catalog/provider system prompt, and does not guarantee provider billing savings. The design director stays responsible for routing and final review. If the host cannot spawn agents, follow the route sequentially as role instructions rather than claiming delegation occurred.
 
 ## Resources
 

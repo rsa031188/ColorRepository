@@ -37,7 +37,8 @@ test('workflow routes cover all repository skills with ordered specialist steps'
     { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'image_edit' } } },
     { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'website_design' } } },
     { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'video_generation' } } },
-    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'manage_terms' } } }
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'manage_terms' } } },
+    { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'get_design_workflow', arguments: { task: 'palette_selection' } } }
   ]);
   const skillPaths = new Set(responses.flatMap((response) => response.result.structuredContent.steps.map((step) => step.skill)));
   assert.deepEqual([...skillPaths].sort(), [
@@ -47,6 +48,12 @@ test('workflow routes cover all repository skills with ordered specialist steps'
     'skills/palette-composition/SKILL.md',
     'skills/term-library-manager/SKILL.md'
   ]);
+  assert.ok(responses.every((response) => response.result.structuredContent.efficiency.estimatedReductionPercent >= 70));
+  const imageWorkflow = responses[0].result.structuredContent;
+  assert.equal(imageWorkflow.contextMode, 'compact');
+  assert.ok(imageWorkflow.steps.every((step) => Array.isArray(step.checklist)));
+  assert.ok(imageWorkflow.efficiency.estimatedReductionPercent >= 70, JSON.stringify(imageWorkflow.efficiency));
+  assert.match(imageWorkflow.efficiency.method, /Approximation/);
 });
 
 test('MCP resources expose instructions without exposing the full palette catalog', () => {
