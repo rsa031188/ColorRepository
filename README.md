@@ -2,9 +2,9 @@
 
 > A fast, self-contained browser tool for discovering, saving, copying, and exporting color palettes.
 
-[![Palettes](https://img.shields.io/badge/palettes-10%2C000-8b7cff?style=for-the-badge)](#what-is-included) [![Colors](https://img.shields.io/badge/colors-50%2C000-5eead4?style=for-the-badge)](#what-is-included) [![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e?style=for-the-badge)](#quick-start)
+[![Palettes](https://img.shields.io/badge/palettes-10%2C000-8b7cff?style=for-the-badge)](#at-a-glance) [![Colors](https://img.shields.io/badge/colors-50%2C000-5eead4?style=for-the-badge)](#at-a-glance) [![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e?style=for-the-badge)](#quick-start)
 
-## What is included?
+## At a glance
 
 | Metric | Value |
 |---|---:|
@@ -12,8 +12,9 @@
 | Colors per palette | **5** |
 | Total cataloged colors | **50,000** |
 | Color families | **20** |
-| External dependencies | **0** |
-| Required build step | **None** |
+| Browser app | [`index.html`](./index.html) |
+| Machine-readable data | [`data/palettes.json`](./data/palettes.json) |
+| Local REST API | [`api/palette-api.js`](./api/palette-api.js) |
 
 Every palette is generated deterministically. This means the same palette ID always produces the same five HEX colors unless the generation algorithm is changed.
 
@@ -61,11 +62,38 @@ npx serve .
 
 ```text
 .
-├── index.html   # Complete self-contained color palette application
-└── README.md    # Project documentation
+├── index.html                  # Visual browser application
+├── README.md                   # Main project documentation
+├── repository.json              # Package metadata
+├── data/
+│   ├── palettes.json            # 10,000 palettes in machine-readable JSON
+│   └── palette.schema.json      # JSON Schema for validation
+├── api/
+│   ├── palette-api.js           # Dependency-free REST API
+│   └── README.md                # API endpoints and usage
+└── mcp/
+    └── README.md                # MCP connector design for AI agents
 ```
 
-There is no backend, database, build folder, package manager, or asset pipeline. The complete application lives in [`index.html`](./index.html).
+The visual application is self-contained in [`index.html`](./index.html). The JSON catalog, REST API, and MCP guidance make the same repository consumable by websites, images, videos, and AI agents.
+
+## Quick API start
+
+No package installation is required:
+
+```bash
+node api/palette-api.js
+```
+
+The API starts at `http://localhost:8787`.
+
+```bash
+curl http://localhost:8787/palettes/4201
+curl 'http://localhost:8787/palettes?query=luxury&category=Purple&limit=5'
+curl http://localhost:8787/palettes/4201/tokens
+```
+
+See [`api/README.md`](./api/README.md) for all endpoints and [`mcp/README.md`](./mcp/README.md) for the AI connector design.
 
 ## Color families
 

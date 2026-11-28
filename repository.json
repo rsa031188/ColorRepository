@@ -1,0 +1,10 @@
+{
+  "name": "color-palette-repository",
+  "version": "1.0.0",
+  "description": "10,000 deterministic five-color palettes with browser UI, JSON data, REST API, and MCP integration guidance.",
+  "entrypoint": "index.html",
+  "data": "data/palettes.json",
+  "api": "api/palette-api.js",
+  "paletteCount": 10000,
+  "colorsPerPalette": 5
+}
