@@ -1,6 +1,6 @@
 # 10,000 Color Palette Repository
 
-> A fast, self-contained browser tool for discovering, saving, copying, and exporting color palettes.
+> A self-contained browser tool for exploring color palettes and preparing image prompts locally.
 
 [![Palettes](https://img.shields.io/badge/palettes-10%2C000-8b7cff?style=for-the-badge)](#at-a-glance) [![Colors](https://img.shields.io/badge/colors-50%2C000-5eead4?style=for-the-badge)](#at-a-glance) [![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e?style=for-the-badge)](#quick-start)
 
@@ -15,20 +15,17 @@
 | Browser app | [`index.html`](./index.html) |
 | Machine-readable data | [`data/palettes.json`](./data/palettes.json) |
 | Local REST API | [`api/palette-api.js`](./api/palette-api.js) |
+| MCP server | [`mcp/server.js`](./mcp/server.js) |
 
 Every palette is generated deterministically. This means the same palette ID always produces the same five HEX colors unless the generation algorithm is changed.
 
 ## Preview of the experience
 
 ```text
-SEARCH → FILTER → SORT → EXPLORE → COPY / FAVORITE / EXPORT
+BRIEF → MATCH TERMS → SELECT PALETTE → BUILD PROMPT → COPY / DOWNLOAD
 ```
 
-1. **Search** by ID, name, family, description, or HEX value.
-2. **Filter** the collection by one of the 20 color families.
-3. **Sort** by sequence, category, lightness, or favorite status.
-4. **Explore** five-color cards and hover to reveal each HEX value.
-5. **Save, copy, or export** the palettes you want to use.
+Explore 10,000 palettes, manage favorites, or enter an image brief to get a palette-aware prompt package. Prompt generation works locally in the browser; it does not call an image model or create image files.
 
 ## Quick start
 
@@ -67,6 +64,7 @@ npx serve .
 ├── repository.json              # Package metadata
 ├── data/
 │   ├── palettes.json            # 10,000 palettes in machine-readable JSON
+│   ├── term-library.js          # Shared English/Portuguese terms and ranking logic
 │   └── palette.schema.json      # JSON Schema for validation
 ├── api/
 │   ├── palette-api.js           # Dependency-free REST API
@@ -83,6 +81,7 @@ npx serve .
 │   ├── image-editing/           # Controlled image edits
 │   ├── layer-composition/       # Masks, z-order, and visual hierarchy
 │   ├── image-generation-optimizer/ # Prompt optimization
+│   ├── term-library-manager/    # Term aliases and palette-family mappings
 │   └── README.md                # Skill map
 ├── contracts/                  # JSON handoff schemas
 ├── examples/                   # End-to-end design handoff example
@@ -93,11 +92,13 @@ npx serve .
 ├── prompts/                     # Short reusable provider prompts
 ├── token-efficiency.md          # Context budget and caching policy
 ├── agent-manifest.json         # Machine-readable team manifest
+├── tests/                       # Dependency-free Node.js tests
 └── mcp/
-    └── README.md               # MCP connector design for AI agents
+    ├── server.js                # Provider-neutral MCP tools and resources
+    └── README.md               # Setup for MCP-compatible clients
 ```
 
-The visual application is self-contained in [`index.html`](./index.html). The JSON catalog, REST API, and MCP guidance make the same repository consumable by websites, images, videos, and AI agents.
+The visual application is in [`index.html`](./index.html), with a shared local term library in [`data/term-library.js`](./data/term-library.js). Its prompt builder produces prompts for external image tools but does not render images or require API keys. The MCP server gives compatible clients access to local palette tools, workflow routes, and curated agent/skill resources.
 
 ## Quick API start
 
@@ -111,11 +112,15 @@ The API starts at `http://localhost:8787`.
 
 ```bash
 curl http://localhost:8787/palettes/4201
-curl 'http://localhost:8787/palettes?query=luxury&category=Purple&limit=5'
+curl 'http://localhost:8787/palettes?query=luxury%20futuristic%20purple&limit=5'
 curl http://localhost:8787/palettes/4201/tokens
 ```
 
-See [`api/README.md`](./api/README.md) for all endpoints and [`mcp/README.md`](./mcp/README.md) for the AI connector design.
+The palette API uses the same bilingual term mappings and reports measured contrast for palette tokens. See [`api/README.md`](./api/README.md) for all endpoints and [`mcp/README.md`](./mcp/README.md) for MCP tools and setup.
+
+### Connect a compatible agent
+
+The MCP server uses stdio and requires only Node.js. Configure the client with `node` and the absolute path to `mcp/server.js`; see the provider guides in [`integrations/`](./integrations/) or the protocol details in [`mcp/README.md`](./mcp/README.md). Claude, Manus, and other MCP-compatible clients can discover tools and read only the skills selected for a workflow. No provider API key is required. Image rendering remains prompt-only unless the host independently supplies an image tool.
 
 ## Agent design team
 
@@ -163,9 +168,21 @@ The team can be loaded into different agent environments using the guides in [`i
 
 The instructions are provider-neutral: the agent framework supplies execution tools, while this repository supplies the creative process, palette source of truth, specialist roles, and quality gates.
 
+### Prompt builder and term library
+
+The browser prompt builder accepts a visual brief and aspect ratio, recognizes English and Portuguese mood/color terms, ranks matching palette families, measures the strongest palette contrast pair, and lets you copy or download the prompt package. Selecting a family in the palette filter restricts the prompt's palette choice.
+
+The shared term dictionary is [`data/term-library.js`](./data/term-library.js). Use [`skills/term-library-manager/SKILL.md`](./skills/term-library-manager/SKILL.md) when adding aliases or adjusting family mappings. The library runs locally without dependencies or network requests.
+
+Run the focused checks with Node.js:
+
+```bash
+node --test
+```
+
 ### Token-efficient image workflow
 
-The repository is optimized to reduce repeated context in image tasks. Do not load the 2.4 MB palette catalog or every agent and skill into a model request. Use the compact runtime packet instead:
+For agent workflows, do not load the 2.6 MB palette catalog or every agent and skill into a model request. Use the compact runtime packet instead:
 
 ```bash
 node runtime/context-packer.js \
@@ -175,7 +192,7 @@ node runtime/context-packer.js \
   --format prompt
 ```
 
-The packer returns only the selected palette, five semantic roles, the required specialist paths, the minimum contract, and a short verification policy. Supported profiles are `image`, `edit`, `video`, and `website`.
+The packer returns the selected palette, recognized terms, semantic roles, measured contrast, relevant specialist paths, a minimum contract, and a short verification policy. Supported profiles are `image`, `edit`, `video`, and `website`. Invalid options and missing palette IDs fail explicitly instead of silently selecting palette 1.
 
 Recommended loading tiers:
 
@@ -186,7 +203,7 @@ Recommended loading tiers:
 | 2 | One agent, two or three skills, and one handoff contract | Editing, layers, or complex prompts |
 | 3 | Full team and reports | Final review only |
 
-The default is Tier 1. Palette packets can be cached across variations. This targets **up to 70% lower context usage** in typical multi-step visual tasks; the exact reduction depends on the model tokenizer, provider, and task complexity. Read [`token-efficiency.md`](./token-efficiency.md) for the full policy.
+The default is Tier 1. Palette packets can be cached across variations. The repository does not benchmark provider tokenizers or guarantee a percentage saving; compare the packet with your own unoptimized workflow to measure actual savings. Read [`token-efficiency.md`](./token-efficiency.md) for the loading policy.
 
 ## Color families
 

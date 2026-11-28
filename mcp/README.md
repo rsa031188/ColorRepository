@@ -1,36 +1,55 @@
-# Palette MCP Connector
+# Color Repository MCP Server
 
-This folder defines the recommended MCP integration layer for AI agents. The current repository already exposes the same data through `data/palettes.json` and the dependency-free REST API in `api/palette-api.js`.
+`server.js` is a dependency-free, provider-neutral Model Context Protocol (MCP) server. It exposes the repository's palette operations, workflow routing, and curated instructions to MCP-compatible hosts such as Claude and Manus.
 
-## Recommended tools
+The server runs locally over stdio, reads only repository data, makes no network requests, and does not edit files. `build_image_prompt` prepares text only; rendering requires a separate image tool supplied by the host.
 
-An MCP server can expose these tools:
+## Requirements and setup
 
-- `search_palettes` — search by query, category, HEX value, or limit
-- `get_palette` — retrieve one palette by ID
-- `generate_design_tokens` — return semantic roles and CSS tokens
-- `compose_palette` — select the best palette for a mood, industry, or media type
-- `export_palette` — return CSS, JSON, Tailwind, or prompt-ready output
+- Node.js 18 or newer
+- An MCP-compatible client that supports stdio servers
 
-## Suggested agent flow
+Configure the client to launch `node` with the absolute path to this repository's `mcp/server.js`. For example:
 
-```text
-User brief → search_palettes → get_palette → generate_design_tokens → target connector
+```json
+{
+  "mcpServers": {
+    "color-repository": {
+      "command": "node",
+      "args": ["<absolute-repository-path>/mcp/server.js"]
+    }
+  }
+}
 ```
 
-Target connectors may include web development, image generation, video generation, GitHub, Figma, Canva, or Adobe workflows.
+Replace the placeholder with the actual file path. Do not start the server in a separate terminal when the client is configured to launch it; MCP messages use the server process's standard input and output.
 
-## Data source
+For a local protocol smoke check, send newline-delimited JSON-RPC `initialize` and `tools/list` requests to `node mcp/server.js`. Standard output is reserved for MCP messages; diagnostics are not printed there.
 
-The MCP layer should read from:
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `get_design_workflow` | Return the ordered specialist roles, exact skills, handoff contracts, and review rules for a task |
+| `search_palettes` | Search palette data with bilingual semantic ranking and bounded pagination |
+| `get_palette` | Retrieve a palette by exact ID |
+| `generate_design_tokens` | Return roles, measured background/text contrast, and CSS tokens |
+| `build_image_prompt` | Build a brief- and palette-aware prompt package without calling an image service |
+
+`get_design_workflow` accepts `image_generation`, `image_edit`, `website_design`, `video_generation`, `palette_selection`, and `manage_terms`. The design director stays responsible for routing and final review. If the host cannot spawn agents, follow the route sequentially as role instructions rather than claiming delegation occurred.
+
+## Resources
+
+The MCP resource list includes the manifest, design director and specialist instructions, skills, handoff contracts, provider guides, runtime instructions, and term-library source. The large palette catalog is deliberately not exposed as a resource; use the bounded palette tools instead.
+
+Resource URIs use the `color-repository:///` scheme, for example:
 
 ```text
-../data/palettes.json
+color-repository:///agents/design-director.md
+color-repository:///skills/palette-composition/SKILL.md
+color-repository:///skills/term-library-manager/SKILL.md
 ```
 
-For a quick local integration, consume the REST API instead:
+## Interoperability
 
-```text
-http://localhost:8787/palettes
-http://localhost:8787/palettes/:id/tokens
-```
+Any host that can launch a local stdio MCP server can discover the same tool and resource definitions. The host supplies its own agent execution and optional image/video/design connectors; this repository supplies consistent workflow routes, terms, palettes, and contracts. No Claude-, Manus-, or image-provider-specific API key is required by this server.
