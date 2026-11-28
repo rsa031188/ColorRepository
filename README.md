@@ -87,6 +87,11 @@ npx serve .
 ├── contracts/                  # JSON handoff schemas
 ├── examples/                   # End-to-end design handoff example
 ├── integrations/               # Claude, Manus, and generic agent adapters
+├── runtime/
+│   ├── context-packer.js        # Compact task-specific context builder
+│   └── README.md                # Progressive loading instructions
+├── prompts/                     # Short reusable provider prompts
+├── token-efficiency.md          # Context budget and caching policy
 ├── agent-manifest.json         # Machine-readable team manifest
 └── mcp/
     └── README.md               # MCP connector design for AI agents
@@ -157,6 +162,31 @@ The team can be loaded into different agent environments using the guides in [`i
 - [`integrations/generic-agent.md`](./integrations/generic-agent.md)
 
 The instructions are provider-neutral: the agent framework supplies execution tools, while this repository supplies the creative process, palette source of truth, specialist roles, and quality gates.
+
+### Token-efficient image workflow
+
+The repository is optimized to reduce repeated context in image tasks. Do not load the 2.4 MB palette catalog or every agent and skill into a model request. Use the compact runtime packet instead:
+
+```bash
+node runtime/context-packer.js \
+  --medium image \
+  --query "luxury futuristic purple" \
+  --category Purple \
+  --format prompt
+```
+
+The packer returns only the selected palette, five semantic roles, the required specialist paths, the minimum contract, and a short verification policy. Supported profiles are `image`, `edit`, `video`, and `website`.
+
+Recommended loading tiers:
+
+| Tier | Context | Use |
+|---|---|---|
+| 0 | Manifest and task summary | Routing |
+| 1 | One agent and one compact palette packet | Standard image generation |
+| 2 | One agent, two or three skills, and one handoff contract | Editing, layers, or complex prompts |
+| 3 | Full team and reports | Final review only |
+
+The default is Tier 1. Palette packets can be cached across variations. This targets **up to 70% lower context usage** in typical multi-step visual tasks; the exact reduction depends on the model tokenizer, provider, and task complexity. Read [`token-efficiency.md`](./token-efficiency.md) for the full policy.
 
 ## Color families
 

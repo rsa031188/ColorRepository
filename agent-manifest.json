@@ -4,6 +4,15 @@
   "language": "en",
   "entryAgent": "agents/design-director.md",
   "paletteSource": "data/palettes.json",
+  "runtime": "runtime/context-packer.js",
+  "contextPolicy": {
+    "defaultTier": 1,
+    "maxTier": 2,
+    "targetReduction": "up_to_70_percent",
+    "estimatedTokensPerPacket": 450,
+    "cacheKeys": ["palette.id", "medium", "query", "agent", "skills"],
+    "neverPreload": ["data/palettes.json", "skills/*", "agents/*"]
+  },
   "skills": [
     "skills/palette-composition/SKILL.md",
     "skills/image-editing/SKILL.md",
@@ -20,6 +29,16 @@
   "contracts": [
     "contracts/design-handoff.schema.json",
     "contracts/agent-result.schema.json"
+  ],
+  "integrationGuides": [
+    "integrations/claude.md",
+    "integrations/manus.md",
+    "integrations/generic-agent.md"
+  ],
+  "efficiencyPolicy": "token-efficiency.md",
+  "compactPrompts": [
+    "prompts/image-generation.txt",
+    "prompts/image-editing.txt"
   ],
   "capabilities": [
     "palette_selection",
