@@ -1,10 +1,13 @@
 {
   "name": "color-palette-repository",
   "version": "1.0.0",
-  "description": "10,000 deterministic five-color palettes with browser UI, JSON data, REST API, and MCP integration guidance.",
+  "description": "10,000 deterministic five-color palettes, bilingual semantic term matching, a local image-prompt builder, and a dependency-free REST API.",
   "entrypoint": "index.html",
   "data": "data/palettes.json",
+  "terms": "data/term-library.js",
+  "imageRendering": "prompt_only",
   "api": "api/palette-api.js",
+  "mcpServer": "mcp/server.js",
   "paletteCount": 10000,
   "colorsPerPalette": 5
 }

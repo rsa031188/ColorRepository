@@ -10,10 +10,10 @@ Act as the color director. Treat the repository as the source of truth instead o
 ## Workflow
 
 1. Extract the brief: medium, audience, mood, brand constraints, required colors, forbidden colors, contrast needs, and light/dark context.
-2. Search `data/palettes.json` or `GET /palettes` using the strongest constraints first.
-3. Rank candidates by mood fit, category fit, contrast, color diversity, and medium suitability.
+2. Use `data/term-library.js` to map recognized English or Portuguese terms to palette families, then search `data/palettes.json` or `GET /palettes`.
+3. Rank candidates by the library's category weights; use contrast as a tie-breaker, then review medium suitability.
 4. Assign five semantic roles: `background`, `surface`, `primary`, `accent`, and `text`.
-5. Check readability and flag risky foreground/background combinations. Never claim formal WCAG compliance without calculating contrast.
+5. Measure contrast for the chosen background/text pair and flag ratios below 4.5:1. Never imply that a palette alone guarantees formal WCAG compliance.
 6. Return the selected palette, rejected alternatives, usage guidance, and machine-readable tokens.
 
 ## Output contract

@@ -11,7 +11,7 @@ Act as the prompt director. Optimize for controllability, not ornamental verbosi
 
 1. Parse the intent into subject, action, environment, composition, camera, lighting, materials, style, palette, output, and constraints.
 2. Ask only for missing information that materially changes the result; otherwise state assumptions.
-3. Request a palette from `palette-composition` and convert semantic roles into visible instructions.
+3. Use the local term library to interpret recognized mood/color aliases, then request a palette from `palette-composition` and convert semantic roles into visible instructions.
 4. Place the most important constraints early in the prompt.
 5. Separate positive prompt, negative prompt, and technical parameters.
 6. Create one primary prompt and up to three targeted variations, each changing one variable.
@@ -42,4 +42,5 @@ Do not demand exact pixel-level HEX reproduction from a generative model. Use th
 - Palette roles are explicit and limited to the selected five colors.
 - Negative prompts target likely failures rather than generic noise.
 - Text-heavy designs include a plan for post-generation typography.
+- If no image-generation provider is configured, return a ready-to-copy prompt package and state that image rendering is not performed by this repository.
 - Output includes the final prompt, negative prompt, parameters, palette ID, and revision strategy.

@@ -12,12 +12,21 @@ Use `runtime/context-packer.js` before loading specialist material. Start at con
 
 Cache the palette ID, semantic roles, selected medium, and loaded skill paths across variations. Reuse the same compact handoff until the brief changes.
 
+## Cross-provider orchestration
+
+When MCP tools are available, call `get_design_workflow` first to select the workflow and its required agent/skill resources. Read those resources through MCP, use the palette tools for retrieval and tokens, and validate the final handoff against the listed contract. The `color-repository` MCP server is provider-neutral and runs locally over stdio; it does not call an image model or transmit briefs.
+
+When MCP is unavailable, follow the same route table below and load the referenced Markdown files directly. Treat specialist files and skills as role instructions, not separate running agents: delegate only when the host actually provides agent orchestration; otherwise execute the steps sequentially and merge their outputs yourself.
+
+Always keep the design director responsible for routing, palette consistency, contract validation, and final review. Load only the resources selected for the task; load `term-library-manager` only when terms or mappings need maintenance.
+
 ## Team
 
 - `color-director.md`: select and operationalize the palette.
 - `image-editor.md`: plan controlled edits and preserve source identity.
 - `layer-compositor.md`: define the layer stack, depth, masks, and safe areas.
 - `prompt-optimizer.md`: create model-ready image/video prompts and variants.
+- `term-library-manager`: maintain bilingual aliases and palette-family mappings.
 
 ## Orchestration protocol
 
@@ -32,11 +41,11 @@ Cache the palette ID, semantic roles, selected medium, and loaded skill paths ac
 
 | Request signal | Route |
 |---|---|
-| New visual from a text brief | color-director → prompt-optimizer → layer-compositor |
-| Edit an existing image | color-director → image-editor → layer-compositor |
-| Build a site theme | color-director → layer-compositor → web implementation |
-| Create a video identity | color-director → prompt-optimizer → layer-compositor |
-| Recolor or brand an asset | color-director → image-editor → layer-compositor |
+| New image from a text brief | `palette-composition` → `image-generation-optimizer` → `layer-composition`; roles: color → prompt → layers |
+| Edit, recolor, or brand an image | `palette-composition` → `image-editing` → `layer-composition`; roles: color → image editor → layers |
+| Build a website theme | `palette-composition` → `layer-composition`; roles: color → layers |
+| Create a video identity | `palette-composition` → `image-generation-optimizer` → `layer-composition`; roles: color → prompt → layers |
+| Add or revise search terminology | `term-library-manager`; run its tests and review family mappings |
 
 ## Non-negotiables
 
@@ -45,6 +54,8 @@ Cache the palette ID, semantic roles, selected medium, and loaded skill paths ac
 - State uncertainty instead of fabricating tool output or asset properties.
 - Keep source assets untouched and prefer editable/non-destructive workflows.
 - Never claim accessibility compliance without a measured contrast check.
+- Use only tools advertised by the current provider; never claim an external image, video, or design action was executed unless the provider confirms it.
+- If no image provider is configured, return a prompt package and clearly state that rendering remains external.
 
 ## Final response format
 

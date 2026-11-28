@@ -10,10 +10,11 @@ Reduce unnecessary context in visual tasks by up to 70% in typical multi-step im
 2. **Use task profiles.** Select `image`, `edit`, `video`, or `website` before loading skills.
 3. **Load skills lazily.** Read only the skills listed by the selected profile.
 4. **Retrieve palettes, never dump them.** Use `runtime/context-packer.js` or the REST API. Do not paste `data/palettes.json` into model context.
-5. **Return compact handoffs.** Use the schemas in `contracts/` and omit repeated prose.
-6. **Cache palette decisions.** Reuse the same `palette.id` and semantic roles for variations unless the brief changes.
-7. **Separate planning from execution.** Send a short prompt package to the image/video tool rather than the entire agent history.
-8. **Keep post-production deterministic.** Add exact typography, logos, and final HEX corrections after generation.
+5. **Use the shared term index.** `data/term-library.js` maps bilingual mood and color terms to palette families locally; extend it with `skills/term-library-manager/SKILL.md`.
+6. **Return compact handoffs.** Use the schemas in `contracts/` and omit repeated prose.
+7. **Cache palette decisions.** Reuse the same `palette.id` and semantic roles for variations unless the brief changes.
+8. **Separate planning from execution.** Send a short prompt package to the image/video tool rather than the entire agent history.
+9. **Keep post-production deterministic.** Add exact typography, logos, and final HEX corrections after generation.
 
 ## Context tiers
 
@@ -40,4 +41,4 @@ to:
 One agent + two or three skills + one compact palette packet
 ```
 
-This usually removes the largest repeated inputs and targets up to 70% lower task context without reducing the palette quality or verification requirements.
+This removes the largest repeated inputs. Token savings are not benchmarked here and depend on the provider tokenizer and the baseline workflow. This repository prepares prompts only; image rendering must happen in a separately selected tool.
