@@ -1,193 +1,207 @@
 # 10,000 Color Palette Repository
 
-A searchable, lightweight color palette repository containing **10,000 deterministic palettes**, with **5 colors per palette**. The collection is organized into 20 color families and can be explored directly in the browser through a single self-contained HTML file.
+> A fast, self-contained browser tool for discovering, saving, copying, and exporting color palettes.
 
-## Features
+[![Palettes](https://img.shields.io/badge/palettes-10%2C000-8b7cff?style=for-the-badge)](#what-is-included) [![Colors](https://img.shields.io/badge/colors-50%2C000-5eead4?style=for-the-badge)](#what-is-included) [![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e?style=for-the-badge)](#quick-start)
 
-- 10,000 generated palettes
-- 5 colors in every palette
-- 50,000 cataloged color values
-- 20 color families, including:
-  - Black
-  - Red
-  - Orange
-  - Yellow
-  - Green
-  - Turquoise
-  - Blue
-  - Indigo
-  - Purple
-  - Magenta
-  - Pink
-  - Brown
-  - Terracotta
-  - Gray
-  - White
-  - Pastel
-  - Neon
-  - Ocean
-  - Nature
-  - Monochromatic
-- Search by palette number, name, category, description, or HEX value
-- Filter palettes by color family
-- Sort by sequence, category, lightness, or favorite status
-- Save favorite palettes with browser local storage
-- Choose a random palette from the current filtered collection
-- Copy an individual HEX color with one click
-- Copy all five colors from a palette
-- Copy the palettes currently shown on the page
-- Export filtered results as a CSV file
-- Responsive layout for desktop, tablet, and mobile screens
-- No framework, build process, database, or external dependency required
+## What is included?
 
-## Project Structure
+| Metric | Value |
+|---|---:|
+| Total palettes | **10,000** |
+| Colors per palette | **5** |
+| Total cataloged colors | **50,000** |
+| Color families | **20** |
+| External dependencies | **0** |
+| Required build step | **None** |
+
+Every palette is generated deterministically. This means the same palette ID always produces the same five HEX colors unless the generation algorithm is changed.
+
+## Preview of the experience
 
 ```text
-.
-├── index.html   # Complete browser application
-└── README.md           # Project documentation
+SEARCH → FILTER → SORT → EXPLORE → COPY / FAVORITE / EXPORT
 ```
 
-The application is intentionally self-contained. The palette data is generated deterministically in JavaScript instead of being stored as a large static data file. This keeps the repository lightweight while ensuring that the same palette ID always produces the same five colors.
+1. **Search** by ID, name, family, description, or HEX value.
+2. **Filter** the collection by one of the 20 color families.
+3. **Sort** by sequence, category, lightness, or favorite status.
+4. **Explore** five-color cards and hover to reveal each HEX value.
+5. **Save, copy, or export** the palettes you want to use.
 
-## Getting Started
+## Quick start
 
-### Option 1: Open directly
+### 1. Open the application
 
-Double-click `Paleta_Cores.html` or open it with any modern browser.
+Open [`index.html`](./index.html) directly in a modern browser.
 
-### Option 2: Run a local server
+### 2. Or start a local server
 
-A local server is recommended for the most consistent clipboard and browser behavior.
+A local server provides the most consistent clipboard and browser-download behavior.
 
-With Python:
+**Python**
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open:
+Then visit:
 
 ```text
-http://localhost:8000/Paleta_Cores.html
+http://localhost:8000/index.html
 ```
 
-With Node.js and `npx`:
+**Node.js**
 
 ```bash
 npx serve .
 ```
 
-## How Palette Generation Works
+## Repository structure
 
-Each palette is identified by an ID from `1` to `10,000`.
+```text
+.
+├── index.html   # Complete self-contained color palette application
+└── README.md    # Project documentation
+```
 
-The ID maps to one of 20 color families, with 500 palette variations per family:
+There is no backend, database, build folder, package manager, or asset pipeline. The complete application lives in [`index.html`](./index.html).
+
+## Color families
+
+The repository follows a logical sequence of 20 families, with 500 variations per family:
+
+| Family | Focus | Family | Focus |
+|---|---|---|---|
+| Black | Dark and charcoal | Red | Energy and passion |
+| Orange | Warmth and creativity | Yellow | Light and optimism |
+| Green | Nature and balance | Turquoise | Freshness and clarity |
+| Blue | Trust and calm | Indigo | Depth and focus |
+| Purple | Imagination and luxury | Magenta | Expression and impact |
+| Pink | Affection and softness | Brown | Earth and comfort |
+| Terracotta | Artisanal and sunny | Gray | Urban neutrals |
+| White | Clarity and minimalism | Pastel | Soft and welcoming |
+| Neon | Vibrant and digital | Ocean | Deep and aquatic |
+| Nature | Organic and alive | Monochromatic | Tonal scale |
 
 ```text
 20 families × 500 variations = 10,000 palettes
 ```
 
-Each palette contains five colors generated from HSL-based color parameters. The generator applies controlled variations to hue, saturation, and lightness. Special rules are used for families such as Black, White, Gray, Pastel, Neon, and Monochromatic so that their visual characteristics remain consistent.
+## Main features
 
-Because the algorithm is deterministic, palette `#00001` will always return the same colors unless the generation rules are changed in the source code.
+### Search and discovery
 
-## Using the Interface
+Search across the complete generated collection using:
 
-### Search
-
-Use the search field to find palettes by:
-
-- Palette ID
+- Palette number
 - Palette name
 - Color family
-- Description
+- Family description
 - HEX color value
 
-### Categories
+### Filtering and sorting
 
-Use the category selector to browse one color family at a time. The **Favorites** option displays only palettes saved in the current browser.
+Use the controls above the palette grid to:
 
-### Sorting
-
-Available sorting modes:
-
-- **Sequence** — original logical repository order
-- **Category** — alphabetical color-family order
-- **Lightness** — brightest palettes first
-- **Favorites first** — saved palettes before the rest
+- View all palettes
+- View one color family
+- View saved Favorites
+- Sort by original sequence
+- Sort alphabetically by category
+- Sort by average lightness
+- Place Favorites first
 
 ### Favorites
 
-Click the star icon on a palette card to add or remove it from Favorites. Favorite IDs are stored in `localStorage` under the key:
+Click the star on any palette card to save it. Favorites are stored locally in the browser with `localStorage`; no data is sent to a server.
+
+The storage key is:
 
 ```text
 palette-repo-favorites-v2
 ```
 
-Favorites are local to the browser and are not uploaded to a server.
+### Copy actions
 
-### Copying Colors
+| Action | Result |
+|---|---|
+| Click a color | Copies one HEX value |
+| Click **Copy 5 colors** | Copies the complete palette |
+| Click **Copy page** | Copies all palettes on the current page |
+| Click **Export CSV** | Downloads the current filtered collection |
 
-- Hover over a color to reveal its HEX value.
-- Click a color to copy its HEX code.
-- Click **Copy 5 colors** to copy the complete palette.
-- Click **Copy page** to copy all palettes displayed on the current page.
+### Random palette
 
-### CSV Export
+Click **Random** to select a palette from the current filtered collection. This makes it possible to explore a specific family or search result randomly instead of browsing sequentially.
 
-The **Export CSV** button exports the current filtered collection. The file includes:
+### CSV export
 
-- ID
-- Name
-- Category
-- Description
-- Color 1
-- Color 2
-- Color 3
-- Color 4
-- Color 5
+The export includes one row per palette with these columns:
 
-The export uses UTF-8 encoding and can be opened in spreadsheet applications such as Excel, Google Sheets, LibreOffice Calc, or Numbers.
+```text
+ID, Name, Category, Description, Color 1, Color 2, Color 3, Color 4, Color 5
+```
 
-## Keyboard Shortcuts
+The generated CSV is UTF-8 encoded and works with Excel, Google Sheets, LibreOffice Calc, and Apple Numbers.
 
-| Shortcut | Action |
+## Keyboard shortcuts
+
+| Key | Action |
 |---|---|
 | `/` | Focus the search field |
-| `R` | Select a random palette |
+| `R` | Pick a random palette |
 | `F` | Show Favorites |
 
-Shortcuts are disabled while typing in an input or using a select control.
+Shortcuts are ignored while typing in an input or selecting an option from a dropdown.
 
-## Customization
+## How the generator works
 
-The application can be customized by editing `Paleta_Cores.html` directly.
+The application creates all palette objects from a compact JavaScript algorithm rather than storing 50,000 HEX values in a separate data file.
 
-### Change the number of palettes per family
+Each palette ID maps to:
 
-Update the `PER_CATEGORY` constant:
+```text
+family index = floor((palette ID - 1) / 500)
+variation index = (palette ID - 1) % 500
+```
+
+The generator uses HSL-inspired values and controlled variations of:
+
+- Hue
+- Saturation
+- Lightness
+
+Additional rules preserve the visual identity of special families such as **Black**, **White**, **Gray**, **Pastel**, **Neon**, and **Monochromatic**.
+
+## Customization guide
+
+All customization happens inside [`index.html`](./index.html).
+
+### Change the collection size
+
+Update these constants:
 
 ```javascript
 const TOTAL = 10000;
 const PER_CATEGORY = 500;
 ```
 
-The total number of palettes must remain consistent with the number of families:
+Keep the relationship consistent:
 
 ```text
 TOTAL = number of families × PER_CATEGORY
 ```
 
-### Add a new color family
+### Add a new family
 
-Add a new item to the `families` array:
+Add an entry to the `families` array:
 
 ```javascript
 ['Coral', 8, 72, 58, 'Warm and expressive']
 ```
 
-Each family entry contains:
+The five values represent:
 
 ```text
 [name, baseHue, baseSaturation, baseLightness, description]
@@ -195,7 +209,7 @@ Each family entry contains:
 
 ### Change the visual theme
 
-The main interface colors are defined as CSS variables at the top of the stylesheet:
+Edit the CSS variables near the top of [`index.html`](./index.html):
 
 ```css
 :root {
@@ -205,27 +219,33 @@ The main interface colors are defined as CSS variables at the top of the stylesh
 }
 ```
 
-## Browser Support
+## Browser support
 
-The repository is designed for modern browsers with support for:
+The repository is designed for modern versions of:
 
-- ES6 JavaScript
-- CSS Grid
-- CSS custom properties
-- Clipboard API
-- `localStorage`
-- Blob-based file downloads
+- Google Chrome
+- Microsoft Edge
+- Mozilla Firefox
+- Apple Safari
 
-Recommended browsers include current versions of Chrome, Edge, Firefox, and Safari.
+It uses standard browser capabilities including ES6 JavaScript, CSS Grid, CSS custom properties, the Clipboard API, `localStorage`, and Blob-based downloads.
+
+## Performance notes
+
+The collection is generated in memory, but only the current page is rendered into the DOM. Pagination prevents all 10,000 palette cards from being displayed simultaneously, keeping the interface responsive on common desktop and mobile devices.
 
 ## Privacy
 
-This project runs entirely in the browser. It does not require an account, backend, database, analytics service, or external API. Favorite palettes are stored locally in the browser only.
+This is a client-side project. It does not require:
 
-## Performance Notes
+- An account
+- A backend
+- A database
+- An analytics service
+- An external API
 
-The full palette collection is generated once in memory, but only the palettes for the current page are rendered to the DOM. Pagination prevents all 10,000 cards from being displayed at the same time, keeping navigation practical on standard devices.
+Favorites are stored only in the current browser profile.
 
 ## License
 
-No license has been specified for this repository yet. Add an explicit license file before distributing the project publicly or using it as a third-party dependency.
+No license has been specified yet. Add an explicit license file before distributing this repository publicly or using it as a third-party dependency.
